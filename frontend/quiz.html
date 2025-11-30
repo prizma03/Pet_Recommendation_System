@@ -1,41 +1,443 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Choose your pet — Login</title>
-  <link rel="stylesheet" href="quiz.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Adoption Quiz - Find Your Perfect Match</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pet-card-styles.css">
 </head>
 <body>
-  <div class="login-container">
-    <h2>Choose your pet</h2>
-    <form id="loginForm">
-      <div>
-        <label>Email</label>
-        <input type="email" id="email" value="admin@gmail.com" required />
-      </div>
-      <div>
-        <label>Password</label>
-        <input type="password" id="password" value="admin@1234" required />
-      </div>
-      <button type="submit">Login</button>
-    </form>
-    <p id="loginMsg"></p>
-    <p><a href="/quiz">Start Quiz (no login required for demo)</a></p>
-  </div>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">🐾</span>
+                <span class="logo-text">PetMatch</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="quiz.html" class="nav-link active">Take Quiz</a>
+                <a href="search.html" class="nav-link">Search Pets</a>
+                <a href="browse.html" class="nav-link">Browse All</a>
+                <a href="#" onclick="logout()" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
 
-  <script>
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({email, password})
-      });
-      const data = await res.json();
-      document.getElementById("loginMsg").innerText = data.message || JSON.stringify(data);
-    });
-  </script>
+    <!-- Quiz Container -->
+    <div class="quiz-container">
+        <div class="quiz-card">
+            <div class="quiz-header">
+                <h1>📝 Pet Match Quiz</h1>
+                <p>Answer these questions to find your perfect pet companion!</p>
+            </div>
+
+            <form id="quizForm">
+                <div class="form-group">
+                    <label for="pet_type">What type of pet are you interested in?</label>
+                    <select id="pet_type" name="pet_type">
+                        <option value="">Any type</option>
+                        <option value="dog">Dog</option>
+                        <option value="cat">Cat</option>
+                        <option value="bird">Bird</option>
+                        <option value="rabbit">Rabbit</option>
+                    </select>
+                    <div class="form-helper">Leave blank for recommendations across all pet types</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="size_preference">Preferred Size</label>
+                    <select id="size_preference" name="size_preference" required>
+                        <option value="2">Small (Easy to handle, less space)</option>
+                        <option value="1" selected>Medium (Balanced size)</option>
+                        <option value="0">Large (Bigger companion)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="energy_level">Your Activity Level</label>
+                    <select id="energy_level" name="energy_level" required>
+                        <option value="1">Low (Prefer calm pets, minimal exercise)</option>
+                        <option value="2" selected>Moderate (Some daily activity)</option>
+                        <option value="0">High (Very active, love outdoor activities)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="has_kids">Do you have children at home?</label>
+                    <select id="has_kids" name="has_kids" required>
+                        <option value="true">Yes, I have kids</option>
+                        <option value="false" selected>No kids</option>
+                    </select>
+                    <div class="form-helper">We'll prioritize kid-friendly pets</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="vaccinated_important">Is vaccination status important?</label>
+                    <select id="vaccinated_important" name="vaccinated_important" required>
+                        <option value="true" selected>Yes, must be vaccinated</option>
+                        <option value="false">Not required</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="shedding_tolerance">Shedding Tolerance (1-5)</label>
+                    <input type="range" id="shedding_tolerance" name="shedding_tolerance" min="1" max="5" value="3" required>
+                    <div class="form-helper">
+                        <span>Low tolerance (minimal shedding)</span>
+                        <span style="float: right;">High tolerance (shedding okay)</span>
+                    </div>
+                    <div style="text-align: center; margin-top: 0.5rem; font-weight: 600;">
+                        Level: <span id="sheddingValue">3</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="okay_with_meat_diet">Comfortable with meat-based diet?</label>
+                    <select id="okay_with_meat_diet" name="okay_with_meat_diet" required>
+                        <option value="true" selected>Yes, I can provide meat</option>
+                        <option value="false">No, prefer herbivore/vegetarian</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="age_preference">Preferred Age</label>
+                    <select id="age_preference" name="age_preference" required>
+                        <option value="0">Young (Puppy/Kitten, < 12 months)</option>
+                        <option value="1" selected>Adult (1-5 years)</option>
+                        <option value="2">Senior (5+ years, calm and settled)</option>
+                    </select>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        Find My Perfect Pet 🐾
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" style="display: none;">
+        <div class="container">
+            <div class="results-container">
+                <div class="results-header">
+                    <h2>🎉 Your Perfect Pet Matches!</h2>
+                    <p>We found <span id="resultCount">0</span> pets that match your preferences</p>
+                </div>
+                <div id="resultsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" style="display: none;">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Finding your perfect matches...</p>
+        </div>
+    </div>
+
+    <!-- Adoption Modal -->
+    <div id="adoptionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🐾 Adopt <span id="modalPetName"></span></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="adoptionForm">
+                <input type="hidden" id="adopt_pet_id" name="pet_id">
+                <input type="hidden" id="adopt_pet_name" name="pet_name">
+                
+                <div class="form-group">
+                    <label for="user_name">Your Name *</label>
+                    <input type="text" id="user_name" name="user_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_email">Email *</label>
+                    <input type="email" id="user_email" name="user_email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_phone">Phone Number *</label>
+                    <input type="tel" id="user_phone" name="user_phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_address">Address</label>
+                    <input type="text" id="user_address" name="user_address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Why do you want to adopt this pet?</label>
+                    <textarea id="message" name="message" rows="4" style="width: 100%; padding: 0.75rem; border: 2px solid var(--light-gray); border-radius: 0.5rem;"></textarea>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button type="submit" class="btn btn-success btn-large">Submit Adoption Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Update shedding value display
+        document.getElementById('shedding_tolerance').addEventListener('input', function(e) {
+            document.getElementById('sheddingValue').textContent = e.target.value;
+        });
+
+        // Handle quiz form submission
+        document.getElementById('quizForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // Scroll to loading
+            document.getElementById('loading').scrollIntoView({ behavior: 'smooth' });
+            
+            // Collect form data
+            const formData = new FormData(e.target);
+            const answers = {
+                pet_type: formData.get('pet_type'),
+                size_preference: parseInt(formData.get('size_preference')),
+                energy_level: parseInt(formData.get('energy_level')),
+                has_kids: formData.get('has_kids') === 'true',
+                vaccinated_important: formData.get('vaccinated_important') === 'true',
+                shedding_tolerance: parseInt(formData.get('shedding_tolerance')),
+                okay_with_meat_diet: formData.get('okay_with_meat_diet') === 'true',
+                age_preference: parseInt(formData.get('age_preference'))
+            };
+            
+            try {
+                // Call API
+                const response = await fetch('/api/recommend/quiz', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    credentials: 'include',
+                    body: JSON.stringify({ answers, top_k: 5 })
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.ok) {
+                    displayResults(data.recommendations);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error: ' + error.message);
+            }
+        });
+
+        function displayResults(pets) {
+            const resultsGrid = document.getElementById('resultsGrid');
+            const resultCount = document.getElementById('resultCount');
+            
+            resultCount.textContent = pets.length;
+            resultsGrid.innerHTML = '';
+            
+            if (pets.length === 0) {
+                resultsGrid.innerHTML = '<p style="text-align: center; color: var(--gray);">No pets found matching your criteria. Please try adjusting your preferences.</p>';
+            } else {
+                pets.forEach(pet => {
+                    const petCard = createPetCard(pet);
+                    resultsGrid.innerHTML += petCard;
+                });
+            }
+            
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createPetCard(pet) {
+            const imageUrl = pet.image_url || `https://source.unsplash.com/400x400/?${pet.type.toLowerCase()}&sig=${pet.id}`;
+            const petTypeIcon = {'Dog': '🐕', 'Cat': '🐈', 'Bird': '🦜', 'Rabbit': '🐰'}[pet.type] || '🐾';
+            
+            return `
+                <div class="pet-card-with-image">
+                    <!-- Pet Image -->
+                    <div class="pet-image-container">
+                        <img 
+                            src="${imageUrl}" 
+                            alt="${pet.name} - ${pet.breed}" 
+                            class="pet-image"
+                            onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'pet-image-error\\'><div class=\\'error-icon\\'>${petTypeIcon}</div><div class=\\'error-text\\'>${pet.name}</div></div>';"
+                            loading="lazy"
+                        >
+                        ${pet.days_in_shelter < 30 ? '<div class="image-badge badge-new">🆕 New Arrival</div>' : ''}
+                    </div>
+                    
+                    <!-- Pet Content -->
+                    <div class="pet-card-content">
+                        <div class="pet-header-with-image">
+                            <div class="pet-title-with-image">
+                                <h3>${pet.name}</h3>
+                                <div class="pet-breed">
+                                    <span>${petTypeIcon}</span>
+                                    <span>${pet.type} • ${pet.breed}</span>
+                                </div>
+                            </div>
+                            <div class="match-score-large">
+                                <span class="match-percentage-large">${pet.match_score}%</span>
+                                <span class="match-label-large">Match</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Pet Details -->
+                        <div class="pet-details-grid">
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">🎂</div>
+                                <div class="detail-label-with-icon">Age</div>
+                                <div class="detail-value-with-icon">${pet.age_months} months</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">📏</div>
+                                <div class="detail-label-with-icon">Size</div>
+                                <div class="detail-value-with-icon">${pet.size}</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">${pet.gender === 'Male' ? '♂️' : '♀️'}</div>
+                                <div class="detail-label-with-icon">Gender</div>
+                                <div class="detail-value-with-icon">${pet.gender}</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">🎨</div>
+                                <div class="detail-label-with-icon">Color</div>
+                                <div class="detail-value-with-icon">${pet.color}</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">⚖️</div>
+                                <div class="detail-label-with-icon">Weight</div>
+                                <div class="detail-value-with-icon">${pet.weight_kg} kg</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">⚡</div>
+                                <div class="detail-label-with-icon">Energy</div>
+                                <div class="detail-value-with-icon">${pet.energy_level}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="pet-description-with-image">
+                            💭 "${pet.description}"
+                        </div>
+                        
+                        <!-- Match Reason -->
+                        <div class="match-reason-with-image">
+                            <strong>Why Perfect for You:</strong> ${pet.match_reason}
+                        </div>
+                        
+                        <!-- Tags -->
+                        <div class="pet-tags">
+                            ${pet.vaccinated ? '<span class="pet-tag tag-vaccinated">💉 Vaccinated</span>' : ''}
+                            ${pet.kid_friendly ? '<span class="pet-tag tag-kid-friendly">👶 Kid Friendly</span>' : ''}
+                            <span class="pet-tag tag-health">💚 ${pet.health_condition} Health</span>
+                            <span class="pet-tag tag-shelter">🏠 ${pet.days_in_shelter} days in shelter</span>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="pet-actions-with-image">
+                            <button class="btn-adopt" onclick="openAdoptionModal(${pet.id}, '${pet.name}', '${pet.type}')">
+                                💚 Adopt ${pet.name}
+                            </button>
+                            <button class="btn-details" onclick="viewPetDetails(${pet.id})">
+                                📋 View Full Profile
+                            </button>
+                            <button class="btn-favorite" onclick="toggleFavorite(${pet.id})" title="Add to favorites">
+                                ❤️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function toggleFavorite(petId) {
+            // TODO: Implement favorite functionality
+            alert('Favorite feature coming soon!');
+        }
+
+        function openAdoptionModal(petId, petName, petType) {
+            document.getElementById('adopt_pet_id').value = petId;
+            document.getElementById('adopt_pet_name').value = petName;
+            document.getElementById('modalPetName').textContent = petName;
+            document.getElementById('adoptionModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('adoptionModal').classList.remove('active');
+        }
+
+        function viewPetDetails(petId) {
+            window.location.href = `pet-details.html?id=${petId}`;
+        }
+
+        // Handle adoption form submission
+        document.getElementById('adoptionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const adoptionData = {
+                pet_id: parseInt(formData.get('pet_id')),
+                pet_name: formData.get('pet_name'),
+                user_name: formData.get('user_name'),
+                user_email: formData.get('user_email'),
+                user_phone: formData.get('user_phone'),
+                user_address: formData.get('user_address'),
+                message: formData.get('message')
+            };
+            
+            try {
+                const response = await fetch('/api/adopt', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    credentials: 'include',
+                    body: JSON.stringify(adoptionData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    alert('🎉 Adoption request submitted successfully! We will contact you soon.');
+                    closeModal();
+                    e.target.reset();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Close modal on outside click
+        document.getElementById('adoptionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Logout function
+        async function logout() {
+            try {
+                await fetch('/api/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                window.location.href = '/login';
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/login';
+            }
+        }
+    </script>
 </body>
 </html>

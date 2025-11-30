@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Pets - Describe Your Ideal Pet</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pet-card-styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">🐾</span>
+                <span class="logo-text">PetMatch</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="quiz.html" class="nav-link">Take Quiz</a>
+                <a href="search.html" class="nav-link active">Search Pets</a>
+                <a href="browse.html" class="nav-link">Browse All</a>
+                <a href="#" onclick="logout()" class="nav-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Container -->
+    <div class="quiz-container">
+        <div class="quiz-card">
+            <div class="quiz-header">
+                <h1>🔍 Smart Pet Search</h1>
+                <p>Describe your ideal pet in natural language and let AI find the perfect match!</p>
+            </div>
+
+            <div class="search-box">
+                <form id="searchForm">
+                    <div class="form-group">
+                        <label for="searchQuery">Describe Your Ideal Pet</label>
+                        <textarea 
+                            id="searchQuery" 
+                            name="query" 
+                            rows="4" 
+                            placeholder="Example: I want a friendly, playful dog that's good with kids and has moderate energy. Prefer medium size and doesn't shed too much..."
+                            style="width: 100%; padding: 1rem; border: 2px solid var(--light-gray); border-radius: 0.5rem; font-size: 1rem;"
+                            required
+                        ></textarea>
+                        <div class="form-helper">Be as specific as you like! Mention traits, size, energy level, personality, etc.</div>
+                    </div>
+
+                    <div class="filter-group" style="margin-bottom: 1.5rem;">
+                        <label style="font-weight: 600;">Filter by Type:</label>
+                        <select id="petTypeFilter" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="dog">Dogs Only</option>
+                            <option value="cat">Cats Only</option>
+                            <option value="bird">Birds Only</option>
+                            <option value="rabbit">Rabbits Only</option>
+                        </select>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn btn-primary btn-large">
+                            🔎 Search Pets
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Example Queries -->
+                <div style="margin-top: 2rem; padding: 1.5rem; background: var(--lighter-gray); border-radius: 0.5rem;">
+                    <h3 style="margin-bottom: 1rem; color: var(--dark);">💡 Example Searches:</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button class="btn btn-outline" style="text-align: left; padding: 0.75rem 1rem;" onclick="useExample('I want a fluffy, friendly cat that loves to cuddle and is good with children')">
+                            "I want a fluffy, friendly cat that loves to cuddle and is good with children"
+                        </button>
+                        <button class="btn btn-outline" style="text-align: left; padding: 0.75rem 1rem;" onclick="useExample('Looking for an energetic, playful dog that loves outdoor activities and fetch')">
+                            "Looking for an energetic, playful dog that loves outdoor activities and fetch"
+                        </button>
+                        <button class="btn btn-outline" style="text-align: left; padding: 0.75rem 1rem;" onclick="useExample('I need a quiet, calm pet for apartment living. Low maintenance and gentle')">
+                            "I need a quiet, calm pet for apartment living. Low maintenance and gentle"
+                        </button>
+                        <button class="btn btn-outline" style="text-align: left; padding: 0.75rem 1rem;" onclick="useExample('Want a small, intelligent bird that can be social and vocal')">
+                            "Want a small, intelligent bird that can be social and vocal"
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="resultsSection" style="display: none;">
+        <div class="container">
+            <div class="results-container">
+                <div class="results-header">
+                    <h2>🎯 Search Results</h2>
+                    <p>Found <span id="resultCount">0</span> pets matching: "<span id="searchQueryDisplay"></span>"</p>
+                </div>
+                <div id="resultsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" style="display: none;">
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Searching through our database...</p>
+        </div>
+    </div>
+
+    <!-- Adoption Modal -->
+    <div id="adoptionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🐾 Adopt <span id="modalPetName"></span></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="adoptionForm">
+                <input type="hidden" id="adopt_pet_id" name="pet_id">
+                <input type="hidden" id="adopt_pet_name" name="pet_name">
+                
+                <div class="form-group">
+                    <label for="user_name">Your Name *</label>
+                    <input type="text" id="user_name" name="user_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_email">Email *</label>
+                    <input type="email" id="user_email" name="user_email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_phone">Phone Number *</label>
+                    <input type="tel" id="user_phone" name="user_phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="user_address">Address</label>
+                    <input type="text" id="user_address" name="user_address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Why do you want to adopt this pet?</label>
+                    <textarea id="message" name="message" rows="4" style="width: 100%; padding: 0.75rem; border: 2px solid var(--light-gray); border-radius: 0.5rem;"></textarea>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button type="submit" class="btn btn-success btn-large">Submit Adoption Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Use example query
+        function useExample(query) {
+            document.getElementById('searchQuery').value = query;
+            document.getElementById('searchQuery').focus();
+        }
+
+        // Handle search form submission
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const query = document.getElementById('searchQuery').value.trim();
+            const petType = document.getElementById('petTypeFilter').value;
+            
+            if (query.length < 3) {
+                alert('Please enter at least 3 characters');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('loading').scrollIntoView({ behavior: 'smooth' });
+            
+            try {
+                // Call API
+                const response = await fetch('/api/recommend/text', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    credentials: 'include',
+                    body: JSON.stringify({ 
+                        query: query,
+                        pet_type: petType || null,
+                        top_k: 5 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.ok) {
+                    document.getElementById('searchQueryDisplay').textContent = query;
+                    displayResults(data.recommendations);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error: ' + error.message);
+            }
+        });
+
+        function displayResults(pets) {
+            const resultsGrid = document.getElementById('resultsGrid');
+            const resultCount = document.getElementById('resultCount');
+            
+            resultCount.textContent = pets.length;
+            resultsGrid.innerHTML = '';
+            
+            if (pets.length === 0) {
+                resultsGrid.innerHTML = '<p style="text-align: center; color: var(--gray);">No pets found matching your description. Please try different keywords.</p>';
+            } else {
+                pets.forEach(pet => {
+                    const petCard = createPetCard(pet);
+                    resultsGrid.innerHTML += petCard;
+                });
+            }
+            
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createPetCard(pet) {
+            const imageUrl = pet.image_url || `https://source.unsplash.com/400x400/?${pet.type.toLowerCase()}&sig=${pet.id}`;
+            const petTypeIcon = {'Dog': '🐕', 'Cat': '🐈', 'Bird': '🦜', 'Rabbit': '🐰'}[pet.type] || '🐾';
+            
+            return `
+                <div class="pet-card-with-image">
+                    <div class="pet-image-container">
+                        <img 
+                            src="${imageUrl}" 
+                            alt="${pet.name} - ${pet.breed}" 
+                            class="pet-image"
+                            onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'pet-image-error\\'><div class=\\'error-icon\\'>${petTypeIcon}</div><div class=\\'error-text\\'>${pet.name}</div></div>';"
+                            loading="lazy"
+                        >
+                        ${pet.days_in_shelter < 30 ? '<div class="image-badge badge-new">🆕 New</div>' : ''}
+                    </div>
+                    
+                    <div class="pet-card-content">
+                        <div class="pet-header-with-image">
+                            <div class="pet-title-with-image">
+                                <h3>${pet.name}</h3>
+                                <div class="pet-breed">
+                                    <span>${petTypeIcon}</span>
+                                    <span>${pet.type} • ${pet.breed}</span>
+                                </div>
+                            </div>
+                            <div class="match-score-large">
+                                <span class="match-percentage-large">${pet.match_score}%</span>
+                                <span class="match-label-large">Match</span>
+                            </div>
+                        </div>
+                        
+                        <div class="pet-details-grid">
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">🎂</div>
+                                <div class="detail-label-with-icon">Age</div>
+                                <div class="detail-value-with-icon">${pet.age_months} mo</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">📏</div>
+                                <div class="detail-label-with-icon">Size</div>
+                                <div class="detail-value-with-icon">${pet.size}</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">${pet.gender === 'Male' ? '♂️' : '♀️'}</div>
+                                <div class="detail-label-with-icon">Gender</div>
+                                <div class="detail-value-with-icon">${pet.gender}</div>
+                            </div>
+                            <div class="detail-item-with-icon">
+                                <div class="detail-icon">⚡</div>
+                                <div class="detail-label-with-icon">Energy</div>
+                                <div class="detail-value-with-icon">${pet.energy_level}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="pet-description-with-image">
+                            💭 "${pet.description}"
+                        </div>
+                        
+                        <div class="pet-tags">
+                            ${pet.vaccinated ? '<span class="pet-tag tag-vaccinated">💉 Vaccinated</span>' : ''}
+                            ${pet.kid_friendly ? '<span class="pet-tag tag-kid-friendly">👶 Kid Friendly</span>' : ''}
+                            <span class="pet-tag tag-health">💚 ${pet.health_condition}</span>
+                        </div>
+                        
+                        <div class="pet-actions-with-image">
+                            <button class="btn-adopt" onclick="openAdoptionModal(${pet.id}, '${pet.name}', '${pet.type}')">
+                                💚 Adopt ${pet.name}
+                            </button>
+                            <button class="btn-details" onclick="viewPetDetails(${pet.id})">
+                                📋 Profile
+                            </button>
+                            <button class="btn-favorite" onclick="toggleFavorite(${pet.id})">
+                                ❤️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function toggleFavorite(petId) {
+            alert('Favorite feature coming soon!');
+        }
+
+        function openAdoptionModal(petId, petName, petType) {
+            document.getElementById('adopt_pet_id').value = petId;
+            document.getElementById('adopt_pet_name').value = petName;
+            document.getElementById('modalPetName').textContent = petName;
+            document.getElementById('adoptionModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('adoptionModal').classList.remove('active');
+        }
+
+        function viewPetDetails(petId) {
+            window.location.href = `pet-details.html?id=${petId}`;
+        }
+
+        // Handle adoption form submission
+        document.getElementById('adoptionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const adoptionData = {
+                pet_id: parseInt(formData.get('pet_id')),
+                pet_name: formData.get('pet_name'),
+                user_name: formData.get('user_name'),
+                user_email: formData.get('user_email'),
+                user_phone: formData.get('user_phone'),
+                user_address: formData.get('user_address'),
+                message: formData.get('message')
+            };
+            
+            try {
+                const response = await fetch('/api/adopt', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    credentials: 'include',
+                    body: JSON.stringify(adoptionData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    alert('🎉 Adoption request submitted successfully! We will contact you soon.');
+                    closeModal();
+                    e.target.reset();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Close modal on outside click
+        document.getElementById('adoptionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Logout function
+        async function logout() {
+            try {
+                await fetch('/api/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                window.location.href = '/login';
+            } catch (error) {
+                console.error('Logout failed:', error);
+                window.location.href = '/login';
+            }
+        }
+    </script>
+</body>
+</html>
+
