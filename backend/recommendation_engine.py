@@ -304,7 +304,7 @@ class PetRecommendationEngine:
         # These attributes are clear-cut: size, color, meat_consumption, vaccinated, kid_friendly
         hard_attribute_filters = {}
         soft_attribute_prefs = {}
-        HARD_FILTER_ATTRS = {'size', 'color', 'meat_consumption', 'vaccinated', 'kid_friendly'}
+        HARD_FILTER_ATTRS = {'size', 'color', 'meat_consumption', 'vaccinated', 'kid_friendly', 'energy_level'}
         for attr_name, attr_value in attribute_prefs.items():
             if attr_name in HARD_FILTER_ATTRS:
                 hard_attribute_filters[attr_name] = attr_value
@@ -367,6 +367,10 @@ class PetRecommendationEngine:
                         break
                 elif attr_name == 'kid_friendly':
                     if pet.get('kid_friendly') != attr_value:
+                        skip_pet = True
+                        break
+                elif attr_name == 'energy_level':
+                    if pet.get('energy_level', '').lower() != attr_value.lower():
                         skip_pet = True
                         break
             if skip_pet:
@@ -537,28 +541,30 @@ class PetRecommendationEngine:
             
             top_results = diverse_results[:top_k]
         elif not pet_type_filter and not user_specified_type and not user_specified_breed and len(results) > top_k:
-            # No type filter — ensure type diversity in results
+            # No type filter — ensure both type AND breed diversity
             results.sort(key=lambda x: x['final'], reverse=True)
-            by_type = defaultdict(list)
+            by_breed = defaultdict(list)
             for r in results:
-                by_type[r['pet']['type']].append(r)
+                by_breed[r['pet'].get('breed', 'Unknown')].append(r)
 
-            if len(by_type) > 1:
-                diverse_results = []
-                type_indices = {t: 0 for t in by_type}
-                types_list = sorted(by_type.keys(), key=lambda t: by_type[t][0]['final'], reverse=True)
+            # Sort within each breed by score
+            for breed in by_breed:
+                by_breed[breed].sort(key=lambda x: x['final'], reverse=True)
 
-                while len(diverse_results) < top_k and any(type_indices[t] < len(by_type[t]) for t in types_list):
-                    for pet_type in types_list:
-                        if type_indices[pet_type] < len(by_type[pet_type]):
-                            diverse_results.append(by_type[pet_type][type_indices[pet_type]])
-                            type_indices[pet_type] += 1
-                            if len(diverse_results) >= top_k:
-                                break
+            # Round-robin by breed — this naturally gives type diversity too
+            diverse_results = []
+            breed_indices = {b: 0 for b in by_breed}
+            breeds_list = sorted(by_breed.keys(), key=lambda b: by_breed[b][0]['final'], reverse=True)
 
-                top_results = diverse_results[:top_k]
-            else:
-                top_results = results[:top_k]
+            while len(diverse_results) < top_k and any(breed_indices[b] < len(by_breed[b]) for b in breeds_list):
+                for breed in breeds_list:
+                    if breed_indices[breed] < len(by_breed[breed]):
+                        diverse_results.append(by_breed[breed][breed_indices[breed]])
+                        breed_indices[breed] += 1
+                        if len(diverse_results) >= top_k:
+                            break
+
+            top_results = diverse_results[:top_k]
         else:
             # Normal ranking by final score
             results.sort(key=lambda x: x['final'], reverse=True)
